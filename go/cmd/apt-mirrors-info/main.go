@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"golang.org/x/net/html"
 	"net/http"
+	nurl "net/url"
 	"os"
 	"reflect"
 	"regexp"
@@ -19,9 +20,9 @@ import (
 	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
-func getLinksFromURL(url string) ([]string, error) {
+func getLinksFromURL(pageURL string) ([]string, error) {
 	links := []string{}
-	resp, err := http.Get(url)
+	resp, err := http.Get(pageURL)
 	if err != nil {
 		return nil, err
 	}
@@ -29,20 +30,36 @@ func getLinksFromURL(url string) ([]string, error) {
 		err := resp.Body.Close()
 		common.PanicIf(err)
 	}()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("GET %s: status %d", pageURL, resp.StatusCode)
+	}
+	base, err := nurl.Parse(strings.TrimSuffix(pageURL, "/") + "/")
+	if err != nil {
+		return nil, err
+	}
 	z := html.NewTokenizer(resp.Body)
 	for {
 		tt := z.Next()
 		switch {
 		case tt == html.StartTagToken:
 			t := z.Token()
-			isAnchor := t.Data == "a"
-			if isAnchor {
-				for _, a := range t.Attr {
-					if a.Key == "href" {
-						links = append(links, url+"/"+strings.TrimSuffix(a.Val, "/"))
-						break
-					}
+			if t.Data != "a" {
+				continue
+			}
+			for _, a := range t.Attr {
+				if a.Key != "href" {
+					continue
 				}
+				ref, err := nurl.Parse(a.Val)
+				if err != nil {
+					break
+				}
+				link := base.ResolveReference(ref)
+				if link.Host != base.Host || !strings.HasPrefix(link.Path, base.Path) {
+					break
+				}
+				links = append(links, strings.TrimSuffix(link.String(), "/"))
+				break
 			}
 		case tt == html.ErrorToken:
 			// End of the document, we're done
@@ -61,6 +78,9 @@ func getReleaseInfo(url string) (common.ReleaseInfo, error) {
 		err := resp.Body.Close()
 		common.PanicIf(err)
 	}()
+	if resp.StatusCode != http.StatusOK {
+		return ri, fmt.Errorf("GET %s: status %d", url, resp.StatusCode)
+	}
 	lineRe := regexp.MustCompile(`(^[A-Z][a-z]+): (.*)$`)
 	scanner := bufio.NewScanner(resp.Body)
 	for scanner.Scan() {
@@ -96,10 +116,13 @@ func getReleaseInfo(url string) (common.ReleaseInfo, error) {
 			}
 		}
 	}
+	if err := scanner.Err(); err != nil {
+		return ri, err
+	}
 	if reflect.DeepEqual(ri, common.ReleaseInfo{}) {
 		return ri, fmt.Errorf("could not parse lines in %s", url)
 	}
-	return ri, err
+	return ri, nil
 }
 
 func hasUrl(ri *common.ReleaseInfo, url string) bool {
@@ -129,7 +152,10 @@ func getAptmirrorsReleaseInfos() []*common.ReleaseInfo {
 	for _, m := range mirrors {
 		url := m + "/dists" // /${dist}/main/binary-${arch}/Release
 		links, err := getLinksFromURL(url)
-		common.PanicIf(err)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "warning: skipping %s: %s\n", url, err)
+			continue
+		}
 		for _, link := range links {
 			ri, err := getReleaseInfo(link + "/Release")
 			if err != nil || ri.Codename == "None" || ri.Label == "None" {
