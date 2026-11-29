@@ -172,7 +172,7 @@ fi
 # Remove apt lists (too big):
 if [ -d "$dir/var/lib/apt/lists" ]; then
     sudo find "$dir/var/lib/apt/lists" -type f -delete
-elif [ -d "$dir/var/lib/apt/lists" ]; then
+elif [ -d "$dir/var/state/apt/lists" ]; then
     sudo find "$dir/var/state/apt/lists" -type f -delete
 fi
 
@@ -199,4 +199,6 @@ docker run --rm "$image" uname -a
 docker inspect "$image"
 
 # github action output
-echo "description=$description" >>"$GITHUB_OUTPUT"
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    echo "description=$description" >>"$GITHUB_OUTPUT"
+fi
