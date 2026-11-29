@@ -18,11 +18,16 @@ jobs:
       - uses: ./.github/actions/status-page
         env:
           PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
-      - run: rm -f .gitignore
+      - name: stage status page
+        run: |
+          mkdir -p _status-page
+          cp index.md _status-page/
+          cp build-cancelled.svg build-failure.svg build-notfound.svg \
+            build-success.svg docker-hub.svg _status-page/
       - name: deploy
         uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           branch: gh-pages
-          folder: .
+          folder: _status-page
           single-commit: true
           clean: true
