@@ -1,15 +1,17 @@
-FROM debian:trixie
+FROM rust:1.88-trixie
 LABEL org.opencontainers.image.authors="Leandro Lisboa Penz <lpenz@lpenz.org>"
 
 # install debian packages:
 ENV DEBIAN_FRONTEND=noninteractive
-# The base image tracks Debian stable; use its package versions on purpose.
+# The base image tracks Debian stable and pins Rust to the MSRV declared in
+# Cargo.toml. Debian's own cargo is older, and downloading a toolchain with
+# rustup at build time is not reliable from container actions.
 # hadolint ignore=DL3008
 RUN set -e -x; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         ca-certificates locales scons git ssh \
-        golang golang-golang-x-net-dev binutils \
+        gcc libc6-dev binutils \
         curl sudo debootstrap docker.io; \
     rm -rf /var/lib/apt/lists/*; \
     sed -i '/pam_rootok.so$/aauth sufficient pam_permit.so' /etc/pam.d/su; \
@@ -18,7 +20,6 @@ RUN set -e -x; \
 COPY debootstrap_scripts/* /usr/share/debootstrap/scripts/
 
 ENV LC_ALL=en_US.UTF-8 \
-    GOPATH=/usr/share/go:/usr/share/gocode \
     XDG_CACHE_HOME=/tmp
 
 CMD ["scons"]

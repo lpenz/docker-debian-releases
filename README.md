@@ -21,7 +21,7 @@ The following scripts are in charge of this mechanism:
 - [branch-info](branch-info): python script that translates the name
   of the branch being pushed to all the information about the image to
   be built and deployed.
-- [dockerhub-set-descriptions](go/cmd/dockerhub-set-descriptions/main.go):
+- [dockerhub-set-descriptions](src/bin/dockerhub-set-descriptions.rs):
   updates the short and long description of the image in docker hub
   after a new version is deployed.
 
@@ -30,14 +30,14 @@ also created by a github action, from information obtained from
 scrapping all available mirrors. The following scripts are in
 charge of this process:
 
-- [apt-mirror-info](go/cmd/apt-mirrors-info/main.go): scraps Debian
+- [apt-mirrors-info](src/bin/apt-mirrors-info.rs): scraps Debian
   and Ubuntu repositories and outputs a json with information about
   all releases it can find.
-- [json-tmpl-render](go/cmd/json-tmpl-render/main.go): renders a
+- [json-tmpl-render](src/bin/json-tmpl-render.rs): renders a
   template file with information from a json file.
 - [index.md.tmpl](index.md.tmpl): template for the status page, which
-  combines the information obtained by apt-mirror-info and
+  combines the information obtained by apt-mirrors-info and
   github-branch-workflow-run into a table of images and statuses with
   links to the corresponding build jobs.
-- [SConstruct](SConstruct): scons script that builds the go sources
-  and README.md.
+- [SConstruct](SConstruct): scons script that builds the Rust tools
+  and the generated files from them. Run `cargo test` to test the tools.

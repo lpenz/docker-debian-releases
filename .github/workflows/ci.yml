@@ -12,6 +12,10 @@ on:  # yamllint disable-line rule:truthy
 jobs:
   omnilint:
     uses: lpenz/omnilint/.github/workflows/omnilint.yml@v0.11.0
+  rust:
+    uses: lpenz/ghworkflow-rust/.github/workflows/rust.yml@v0.33.0
+    with:
+      coveralls: true
   status-page-test:
     runs-on: ubuntu-latest
     steps:

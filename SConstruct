@@ -40,7 +40,7 @@ jsonRender(
     jsons=["_apt-mirrors.json"],
 )
 
-for gobase in [
+tools = [
     "apt-mirrors-info",
     "bring-random-branch",
     "dockerhub-set-descriptions",
@@ -48,9 +48,21 @@ for gobase in [
     "github-branch-workflow-run",
     "json-tmpl-render",
     "spurious-branches",
-]:
-    env.Command(
-        gobase,
-        [pjoin("go/cmd", gobase, "main.go"), "go/common/common.go"],
-        "go build -buildvcs=false " + pjoin("./go/cmd", gobase),
-    )
+]
+
+rust_sources = [
+    "Cargo.toml",
+    "Cargo.lock",
+    "src/lib.rs",
+    "src/common.rs",
+    "src/template.rs",
+] + [pjoin("src/bin", name + ".rs") for name in tools]
+
+env.Command(
+    tools,
+    rust_sources,
+    "cargo build --release --locked && "
+    + " && ".join(
+        ["cp " + pjoin("target/release", name) + " " + name for name in tools]
+    ),
+)
