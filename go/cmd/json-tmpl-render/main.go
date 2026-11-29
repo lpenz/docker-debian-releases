@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"reflect"
 	"strings"
@@ -61,7 +60,7 @@ func main() {
 	common.PanicIf(err)
 	info := map[string]interface{}{}
 	for _, jsonfilename := range jsonfilenames {
-		jsonString, err := ioutil.ReadFile(jsonfilename)
+		jsonString, err := os.ReadFile(jsonfilename)
 		common.PanicIf(err)
 		var tmp map[string]interface{}
 		err = json.Unmarshal(jsonString, &tmp)

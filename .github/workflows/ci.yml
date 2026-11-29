@@ -11,14 +11,11 @@ on:  # yamllint disable-line rule:truthy
   workflow_dispatch:
 jobs:
   omnilint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4.1.4
-      - uses: docker://lpenz/omnilint:0.5.2
+    uses: lpenz/omnilint/.github/workflows/omnilint.yml@v0.11.0
   status-page-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.1.4
+      - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/status-page
         env:
           PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}

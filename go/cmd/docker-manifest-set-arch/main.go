@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"os"
 
 	"github.com/lpenz/docker-debian-releases/go/common"
@@ -47,7 +46,7 @@ func tarGetContents(tarfilename string, filename string) []byte {
 		if hdr.Name != filename {
 			continue
 		}
-		jsonString, err := ioutil.ReadAll(tarReader)
+		jsonString, err := io.ReadAll(tarReader)
 		common.PanicIf(err)
 		return jsonString
 	}

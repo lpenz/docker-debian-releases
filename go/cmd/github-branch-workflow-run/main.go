@@ -7,7 +7,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -216,7 +216,7 @@ func getGithubWorkflowRun(page int) *WorkflowRuns {
 	}
 	if resp.StatusCode != 200 {
 		msg := fmt.Sprintf("at %s page %d got status %d", url, page, resp.StatusCode)
-		body, err := ioutil.ReadAll(resp.Body)
+		body, err := io.ReadAll(resp.Body)
 		if err == nil {
 			msg = msg + "; " + string(body)
 		}

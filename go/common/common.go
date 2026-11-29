@@ -7,7 +7,6 @@ package common
 import (
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"strings"
 	"time"
@@ -36,11 +35,11 @@ type ReleaseInfo struct {
 
 func (ri ReleaseInfo) BranchNames() []string {
 	ret := []string{}
-	if strings.Index(ri.Suite, "-") != -1 {
+	if strings.Contains(ri.Suite, "-") {
 		return ret
 	}
 	for _, a := range ri.Architectures {
-		if strings.Index(a, "-") != -1 {
+		if strings.Contains(a, "-") {
 			continue
 		}
 		suffixes := []string{"", "-minbase"}
@@ -66,7 +65,7 @@ func JsonOutput(filename string, title string, data interface{}) {
 	if filename == "" || filename == "-" {
 		fmt.Print(jsonstr)
 	} else {
-		err := ioutil.WriteFile(filename, []byte(jsonstr), 0644)
+		err := os.WriteFile(filename, []byte(jsonstr), 0644)
 		PanicIf(err)
 	}
 }

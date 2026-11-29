@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-	"time"
 
 	"github.com/lpenz/docker-debian-releases/go/common"
 )
@@ -83,7 +82,6 @@ func main() {
 			}
 		}
 	}
-	rand.Seed(time.Now().Unix())
 	var label string = ""
 	var set *[]common.ReleaseInfo = nil
 	if len(newBranches) > 0 {

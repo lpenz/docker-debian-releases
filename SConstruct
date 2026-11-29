@@ -52,5 +52,5 @@ for gobase in [
     env.Command(
         gobase,
         [pjoin("go/cmd", gobase, "main.go"), "go/common/common.go"],
-        "go build " + pjoin("./go/cmd", gobase),
+        "go build -buildvcs=false " + pjoin("./go/cmd", gobase),
     )

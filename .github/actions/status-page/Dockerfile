@@ -1,7 +1,7 @@
 FROM debian:trixie
 LABEL org.opencontainers.image.authors="Leandro Lisboa Penz <lpenz@lpenz.org>"
 
-ENV DEBIAN_FRONTEND noninteractive
+ENV DEBIAN_FRONTEND=noninteractive
 # The base image tracks Debian stable; use its package versions on purpose.
 # hadolint ignore=DL3008
 RUN set -e -x; \

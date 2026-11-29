@@ -14,13 +14,13 @@ jobs:
   status-page:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.1.4
+      - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/status-page
         env:
           PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
       - run: rm -f .gitignore
       - name: deploy
-        uses: JamesIves/github-pages-deploy-action@v4.6.0
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           branch: gh-pages
           folder: .
