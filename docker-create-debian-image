@@ -152,11 +152,11 @@ if [ -n "$description" ]; then
 else
     if [ -f "$dir/usr/lib/os-release" ]; then
         cat "$dir/usr/lib/os-release"
-        # shellcheck disable=SC1090
+        # shellcheck disable=SC1091
         . "$dir/usr/lib/os-release"
     elif [ -f "$dir/etc/os-release" ]; then
         cat "$dir/etc/os-release"
-        # shellcheck disable=SC1090
+        # shellcheck disable=SC1091
         . "$dir/etc/os-release"
     fi
     if [ -n "$PRETTY_NAME" ]; then

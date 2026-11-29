@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"../../common"
+	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
 func getLinksFromURL(url string) ([]string, error) {

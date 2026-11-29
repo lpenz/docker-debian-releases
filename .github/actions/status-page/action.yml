@@ -1,5 +1,6 @@
 ---
 name: status-page
+description: Build the status page and publish it to GitHub Pages
 runs:
   using: docker
   image: Dockerfile

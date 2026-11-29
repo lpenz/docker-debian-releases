@@ -3,11 +3,9 @@
 # This file is subject to the terms and conditions defined in
 # file 'LICENSE', which is part of this source code package.
 name: docker-build-distro
-on:
+on:  # yamllint disable-line rule:truthy
   push:
-    branches-ignore:
-      - main
-      - devel
+    branches-ignore: [main, devel]
   workflow_dispatch:
 jobs:
   build:
@@ -17,9 +15,10 @@ jobs:
       - run: >
           sudo apt-get update;
           sudo apt-get install -y --no-install-recommends debootstrap
-      - run: >
-          docker build -t docker-debian-releases .;
-          docker run --rm -u 0 -v "${PWD}:$PWD" -w "$PWD" -e PERSONAL_TOKEN docker-debian-releases
+      - run: |
+          docker build -t docker-debian-releases .
+          docker run --rm -u 0 -v "${PWD}:$PWD" -w "$PWD" \
+            -e PERSONAL_TOKEN docker-debian-releases
         env:
           PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
       - uses: docker/setup-qemu-action@v3.0.0
@@ -27,28 +26,40 @@ jobs:
       - id: branch
         run: ./branch-info
       - id: build
-        run: >
-          ./docker-create-debian-image
-          -m "${{ steps.branch.outputs.mirror }}"
-          -i "${{ secrets.DOCKERHUB_USERNAME }}/${{ steps.branch.outputs.image }}"
-          "${{ steps.branch.outputs.dist }}"
-          "${{ steps.branch.outputs.arch }}"
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          MIRROR: ${{ steps.branch.outputs.mirror }}
+          IMAGE: ${{ steps.branch.outputs.image }}
+          DIST: ${{ steps.branch.outputs.dist }}
+          ARCH: ${{ steps.branch.outputs.arch }}
+        run: |
+          ./docker-create-debian-image \
+            -m "$MIRROR" \
+            -i "$DOCKERHUB_USERNAME/$IMAGE" \
+            "$DIST" \
+            "$ARCH"
       - uses: docker/login-action@v3.1.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - run: docker push "${{ secrets.DOCKERHUB_USERNAME }}/${{ steps.branch.outputs.image }}"
-      - run: >
-          ./dockerhub-set-descriptions
-          "${{ secrets.DOCKERHUB_USERNAME }}/${{ steps.branch.outputs.image }}"
-          "${{ steps.build.outputs.description }}"
-          "Automatically updated via https://github.com/lpenz/docker-debian-releases/"
+      - run: docker push "$DOCKERHUB_USERNAME/$IMAGE"
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          IMAGE: ${{ steps.branch.outputs.image }}
+      - run: |
+          url="https://github.com/lpenz/docker-debian-releases/"
+          ./dockerhub-set-descriptions \
+            "$DOCKERHUB_USERNAME/$IMAGE" \
+            "$DESCRIPTION" \
+            "Automatically updated via $url"
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          IMAGE: ${{ steps.branch.outputs.image }}
+          DESCRIPTION: ${{ steps.build.outputs.description }}
   update-status-page:
     runs-on: ubuntu-latest
-    needs: [ build ]
+    needs: [build]
     steps:
       - uses: benc-uk/workflow-dispatch@v1.2.3
         with:

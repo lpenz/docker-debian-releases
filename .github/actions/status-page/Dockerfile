@@ -1,12 +1,15 @@
 FROM debian:trixie
-MAINTAINER Leandro Lisboa Penz <lpenz@lpenz.org>
+LABEL org.opencontainers.image.authors="Leandro Lisboa Penz <lpenz@lpenz.org>"
 
 ENV DEBIAN_FRONTEND noninteractive
+# The base image tracks Debian stable; use its package versions on purpose.
+# hadolint ignore=DL3008
 RUN set -e -x; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         ca-certificates locales scons git ssh \
-        golang golang-golang-x-net-dev
+        golang golang-golang-x-net-dev; \
+    rm -rf /var/lib/apt/lists/*
 
 # setup su and locale
 RUN set -x -e; \

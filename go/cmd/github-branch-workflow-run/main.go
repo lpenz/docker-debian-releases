@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"../../common"
+	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
 // Created with help from https://mholt.github.io/json-to-go/

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"../../common"
+	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
 func gitRevParse(rev string) string {

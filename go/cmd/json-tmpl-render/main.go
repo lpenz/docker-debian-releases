@@ -14,7 +14,7 @@ import (
 	"strings"
 	"text/template"
 
-	"../../common"
+	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
 type jsonsFlags []string

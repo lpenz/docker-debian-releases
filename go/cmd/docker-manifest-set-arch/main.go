@@ -12,7 +12,7 @@ import (
 	"io/ioutil"
 	"os"
 
-	"../../common"
+	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
 type Manifest []struct {

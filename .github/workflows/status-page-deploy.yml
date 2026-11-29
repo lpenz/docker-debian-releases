@@ -3,9 +3,9 @@
 # This file is subject to the terms and conditions defined in
 # file 'LICENSE', which is part of this source code package.
 name: status-page-deploy
-on:
+on:  # yamllint disable-line rule:truthy
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: status-page-deploy

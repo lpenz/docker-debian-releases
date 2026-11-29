@@ -10,7 +10,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"../../common"
+	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
 func gitAllBranches() []string {

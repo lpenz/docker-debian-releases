@@ -11,7 +11,7 @@ import (
 	"os"
 	"strings"
 
-	"../../common"
+	"github.com/lpenz/docker-debian-releases/go/common"
 )
 
 func dockerSetDescrs(token string, image string, description string, fullDescription string) error {
