@@ -23,8 +23,8 @@ func gitRevParse(rev string) string {
 }
 
 func cmdLineParse() (string, error) {
-	if len(os.Args) > 2 {
-		return "", fmt.Errorf("could not parse %s", os.Args)
+	if len(os.Args) != 2 {
+		return "", fmt.Errorf("usage: %s <release-info.json>", os.Args[0])
 	}
 	return os.Args[1], nil
 }

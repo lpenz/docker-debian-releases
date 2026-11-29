@@ -50,6 +50,7 @@ func tarGetContents(tarfilename string, filename string) []byte {
 		common.PanicIf(err)
 		return jsonString
 	}
+	common.PanicIf(fmt.Errorf("%s not found in %s", filename, tarfilename))
 	return nil
 }
 
@@ -72,7 +73,6 @@ func tarGetConfig(tarfilename string, filename string) Config {
 func tarCopyReplace(tarinfile string, taroutfile string, filename string, contents []byte) {
 	tarout, err := os.Create(taroutfile)
 	common.PanicIf(err)
-	defer tarout.Close()
 	tarWriter := tar.NewWriter(tarout)
 
 	tarin, err := os.Open(tarinfile)
@@ -90,7 +90,7 @@ func tarCopyReplace(tarinfile string, taroutfile string, filename string, conten
 			// Just copy over
 			err = tarWriter.WriteHeader(hdr)
 			common.PanicIf(err)
-			io.Copy(tarWriter, tarReader)
+			_, err = io.Copy(tarWriter, tarReader)
 			common.PanicIf(err)
 		} else {
 			newHdr := hdr
@@ -101,7 +101,8 @@ func tarCopyReplace(tarinfile string, taroutfile string, filename string, conten
 			common.PanicIf(err)
 		}
 	}
-	tarWriter.Flush()
+	common.PanicIf(tarWriter.Close())
+	common.PanicIf(tarout.Close())
 }
 
 func cmdLineParse() (string, string, string, error) {
@@ -115,6 +116,9 @@ func main() {
 	arch, infilename, outfilename, err := cmdLineParse()
 	common.PanicIf(err)
 	manifest := tarGetManifest(infilename, "manifest.json")
+	if len(manifest) == 0 {
+		common.PanicIf(fmt.Errorf("empty manifest in %s", infilename))
+	}
 	configfilename := manifest[0].Config
 	config := tarGetConfig(infilename, configfilename)
 	config.Architecture = arch

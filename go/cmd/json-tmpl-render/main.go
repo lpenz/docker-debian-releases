@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"text/template"
@@ -32,15 +33,15 @@ var myJsonsFlags jsonsFlags
 func cmdLineParse() ([]string, string, string, error) {
 	flag.Var(&myJsonsFlags, "json", "json to import into scope")
 	flag.Parse()
-	if flag.NFlag() > 3 || flag.NFlag() < 1 {
-		empty := []string{}
-		return empty, "", "", fmt.Errorf("could not parse %s", os.Args)
+	args := flag.Args()
+	if len(args) < 1 || len(args) > 2 || args[0] == "" {
+		return nil, "", "", fmt.Errorf("could not parse %s", os.Args)
 	}
 	output := "-"
-	if flag.NFlag() == 1 {
-		output = flag.Arg(1)
+	if len(args) == 2 {
+		output = args[1]
 	}
-	return myJsonsFlags, flag.Arg(0), output, nil
+	return myJsonsFlags, args[0], output, nil
 }
 
 func strTypeOf(x interface{}) string {
@@ -64,10 +65,10 @@ func main() {
 		common.PanicIf(err)
 		var tmp map[string]interface{}
 		err = json.Unmarshal(jsonString, &tmp)
+		common.PanicIf(err)
 		for k, v := range tmp {
 			info[k] = v
 		}
-		common.PanicIf(err)
 	}
 	t, err := template.New("").Funcs(template.FuncMap{
 		"stringsIndex": strings.Index,
@@ -77,13 +78,14 @@ func main() {
 		"mkSlice":      mkSlice,
 	}).ParseFiles(tmplfilename)
 	common.PanicIf(err)
+	tmplname := filepath.Base(tmplfilename)
 	if outfilename != "-" {
 		outfile, err := os.Create(outfilename)
 		common.PanicIf(err)
-		err = t.ExecuteTemplate(outfile, tmplfilename, info)
+		err = t.ExecuteTemplate(outfile, tmplname, info)
 		common.PanicIf(err)
 	} else {
-		err = t.ExecuteTemplate(os.Stdout, tmplfilename, info)
+		err = t.ExecuteTemplate(os.Stdout, tmplname, info)
 		common.PanicIf(err)
 	}
 }
