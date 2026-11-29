@@ -166,7 +166,7 @@ func getAptmirrorsReleaseInfos() []*common.ReleaseInfo {
 		if ri.Version != rj.Version {
 			// Empty versions evaluated as z
 			riV := ri.Version
-			rjV := ri.Version
+			rjV := rj.Version
 			if riV == "" {
 				riV = "z"
 			}

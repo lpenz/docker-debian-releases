@@ -230,13 +230,15 @@ func getGithubWorkflowRun(page int) *WorkflowRuns {
 
 func getGithubWorkflowRuns() *WorkflowRuns {
 	workflowRuns := getGithubWorkflowRun(1)
-	page := 1
-	for {
-		if len(workflowRuns.WorkflowRuns) >= workflowRuns.TotalCount {
+	if workflowRuns == nil {
+		fmt.Fprintln(os.Stderr, "warning: could not fetch workflow runs")
+		return &WorkflowRuns{}
+	}
+	for page := 2; len(workflowRuns.WorkflowRuns) < workflowRuns.TotalCount; page++ {
+		newrun := getGithubWorkflowRun(page)
+		if newrun == nil || len(newrun.WorkflowRuns) == 0 {
 			break
 		}
-		newrun := getGithubWorkflowRun(page)
-		page += 1
 		workflowRuns.WorkflowRuns = append(workflowRuns.WorkflowRuns, newrun.WorkflowRuns...)
 	}
 	return workflowRuns
