@@ -7,11 +7,29 @@ on:  # yamllint disable-line rule:truthy
   push:
     branches-ignore: [main, devel]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Distro branch to build (e.g. debian-trixie-amd64)
+        required: true
+        type: string
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - id: branch
+        env:
+          BRANCH_REF: ${{ inputs.ref || github.ref }}
+        run: ./branch-info
+      - name: Validate distro branch
+        if: steps.branch.outputs.isdistro != 'true'
+        env:
+          REF: ${{ steps.branch.outputs.ref }}
+        run: |
+          echo "Ref $REF is not a distro branch" >&2
+          exit 1
       - run: >
           sudo apt-get update;
           sudo apt-get install -y --no-install-recommends debootstrap
@@ -23,8 +41,6 @@ jobs:
           PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
       - uses: docker/setup-qemu-action@v4.4.0
       - run: sudo cp -Rd debootstrap_scripts/* /usr/share/debootstrap/scripts/
-      - id: branch
-        run: ./branch-info
       - id: build
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -32,12 +48,13 @@ jobs:
           IMAGE: ${{ steps.branch.outputs.image }}
           DIST: ${{ steps.branch.outputs.dist }}
           ARCH: ${{ steps.branch.outputs.arch }}
+          VARIANT: ${{ steps.branch.outputs.variant }}
         run: |
-          ./docker-create-debian-image \
-            -m "$MIRROR" \
-            -i "$DOCKERHUB_USERNAME/$IMAGE" \
-            "$DIST" \
-            "$ARCH"
+          args=(-m "$MIRROR" -i "$DOCKERHUB_USERNAME/$IMAGE")
+          if [ -n "$VARIANT" ]; then
+              args+=(-t "$VARIANT")
+          fi
+          ./docker-create-debian-image "${args[@]}" "$DIST" "$ARCH"
       - uses: docker/login-action@v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
