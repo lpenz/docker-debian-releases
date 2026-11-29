@@ -35,8 +35,9 @@ charge of this process:
   all releases it can find.
 - [json-tmpl-render](go/cmd/json-tmpl-render/main.go): renders a
   template file with information from a json file.
-- [README.md.tmpl](README.md.tmpl): template for README.md that uses
-  the information obtained by apt-mirror-info and travis-branch-jobs
-  to create a table of images and status' with links to jobs.
+- [index.md.tmpl](index.md.tmpl): template for the status page, which
+  combines the information obtained by apt-mirror-info and
+  github-branch-workflow-run into a table of images and statuses with
+  links to the corresponding build jobs.
 - [SConstruct](SConstruct): scons script that builds the go sources
   and README.md.

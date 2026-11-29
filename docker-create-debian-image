@@ -2,7 +2,7 @@
 
 set -e -o pipefail
 
-usage="Usage: $0 [-h] [-k] [-i <image name>] [-q] [-m <mirror>/debian/ubuntu...] [-p <vars file>] [-t <variant>] [distribution [architecture]]"
+usage="Usage: $0 [-h] [-k] [-i <image name>] [-q] [-m <mirror>/debian/ubuntu...] [-t <variant>] [distribution [architecture]]"
 
 keepdir=false
 qemu=false
