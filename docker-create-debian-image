@@ -125,7 +125,9 @@ fi
 if "$rpios"; then
     # RPI OS needs an additional file in /etc/apt/sources.list.d
     echo "deb http://archive.raspberrypi.org/debian/ $dist main" | sudo tee "$dir/etc/apt/sources.list.d/raspi.list"
-    # Install the key
+    # Install the key (from raspberrypi-archive-keyring 2025.1+rpt1; the
+    # previous keyring only had SHA1 binding signatures, which apt/sqv
+    # rejects since 2026-02-01)
     sudo cp raspberrypi.gpg "$dir/etc/apt/trusted.gpg.d/raspberrypi-archive-stable.gpg"
     # Install rpios replacement packages
     sudo chroot "$dir" dpkg --add-architecture armhf
