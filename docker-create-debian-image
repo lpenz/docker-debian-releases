@@ -183,21 +183,19 @@ if [ -f "$dir/etc/apt/sources.list" ]; then
     cat "$dir/etc/apt/sources.list"
 fi
 
-# Create .tar and import docker image:
+# Create .tar and import docker image. The platform is set at import time,
+# as rewriting the architecture in a saved tar breaks content-addressing and
+# makes the tar unloadable on Docker 29's containerd image store.
 sudo tar -C "$dir" -c . |
     docker import \
+        --platform "linux/$arch" \
         -m "$description" \
         -c 'CMD ["bash"]' \
         - "$image"
-# Fix architecture in json inside tar
-imagetar="${image##*/}.tar"
-docker save "$image" >"${imagetar}.tmp"
-docker rmi "$image"
-./docker-manifest-set-arch "$arch" "${imagetar}.tmp" "${imagetar}"
-docker load --input "${imagetar}"
-# Test
-docker run --rm "$image" /bin/bash -c "true"
-docker run --rm "$image" uname -a
+# Test (--pull=never, so a missing image is not silently replaced by a
+# previously published one)
+docker run --rm --pull=never "$image" /bin/bash -c "true"
+docker run --rm --pull=never "$image" uname -a
 docker inspect "$image"
 
 # github action output
