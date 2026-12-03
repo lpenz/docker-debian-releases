@@ -98,6 +98,28 @@ fi
 if [ -n "$variant" ]; then
     cmd+=("--variant=$variant")
 fi
+# Ubuntu's i386 archive is a partial port: some priority:important
+# packages have no i386 binary, and debootstrap's default variant then
+# fails while configuring the packages that depend on them. Exclude
+# those packages when the archive doesn't carry their dependencies.
+# See https://bugs.launchpad.net/ubuntu/+source/kbd/+bug/2052399
+if "$ubuntu" && [ "$arch" = i386 ]; then
+    packages_list="$(mktemp)"
+    if curl -sfL "$mirror/dists/$dist/main/binary-$arch/Packages.xz" |
+            xz -dc >"$packages_list"; then
+        exclude=""
+        if ! grep -qx "Package: kbd" "$packages_list"; then
+            exclude="console-setup,console-setup-linux"
+        fi
+        if ! grep -qx "Package: python3-nacl" "$packages_list"; then
+            exclude="${exclude:+$exclude,}python3-pymacaroons"
+        fi
+        if [ -n "$exclude" ]; then
+            cmd+=("--exclude=$exclude")
+        fi
+    fi
+    rm -f "$packages_list"
+fi
 cmd+=("--no-check-gpg" "--arch=$arch" "$dist" "$dir")
 cmd+=("$mirror")
 
